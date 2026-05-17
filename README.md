@@ -6,49 +6,115 @@ Self-hosted home automation stack on vintage hardware — Home Assistant, Docker
 
 | Layer | Tool | Purpose |
 |-------|------|---------|
-| OS | Lubuntu LTS / Debian | Lightweight, good support for older Apple hardware |
-| Containers | Docker + Portainer CE | Isolation and web-based management |
+| OS | Ubuntu 26.04 LTS | Good balance of modern support and stability |
+| Containers | Docker 29.5 + Portainer CE | Isolation and web-based management |
 | Automation | Home Assistant | Central hub for all devices |
 
 ## Hardware
 
-MacBook Pro 2011 (Intel x86_64), running headless as a home server.
+MacBook Pro 13", Mid 2012 — Intel Core i7 2.9 GHz, 12 GB RAM, running as a home server with display.
 
-## Getting started
+## Fresh install guide
 
-### 1. Clone and configure secrets
+### 1. Install Ubuntu 26.04 LTS
+
+Download and write to USB from macOS:
 
 ```bash
-git clone https://github.com/belov-igor/homelab.git
-cd homelab
+diskutil unmountDisk /dev/disk2
+sudo dd if=~/Downloads/ubuntu-26.04-desktop-amd64.iso of=/dev/rdisk2 bs=1m
+```
+
+Boot MacBook holding **Option ⌥**, select EFI Boot. Choose "Erase disk and install Ubuntu".
+
+### 2. Fix WiFi (MacBook 2012 — Broadcom BCM4331)
+
+Connect via ethernet first, then:
+
+```bash
+# Set static IP if DHCP doesn't work
+sudo nmcli connection modify <connection-name> \
+  ipv4.method manual ipv4.addresses 192.168.0.21/24 \
+  ipv4.gateway 192.168.0.122 ipv4.dns "8.8.8.8,8.8.4.4"
+sudo nmcli connection up <connection-name>
+
+# Install Broadcom driver
+sudo add-apt-repository restricted
+sudo apt update
+sudo apt install broadcom-sta-dkms
+sudo reboot
+```
+
+After reboot WiFi will be available. Set static IP on the WiFi connection the same way.
+
+### 3. Enable SSH
+
+```bash
+sudo apt install openssh-server
+sudo systemctl enable ssh
+```
+
+Allow passwordless sudo for remote management (optional):
+
+```bash
+echo "$USER ALL=(ALL) NOPASSWD: ALL" | sudo tee /etc/sudoers.d/$USER
+```
+
+### 4. Install Docker
+
+```bash
+sudo apt install curl
+curl -fsSL https://get.docker.com -o get-docker.sh
+sudo sh get-docker.sh
+sudo usermod -aG docker $USER
+```
+
+### 5. Clone and start the stack
+
+```bash
+git clone https://github.com/belov-igor/homelab.git ~/homelab
+cd ~/homelab
 
 cp .env.example .env
 cp ha-config/secrets.yaml.example ha-config/secrets.yaml
-```
 
-Edit `.env` and `ha-config/secrets.yaml` with your actual values.
-
-### 2. Start the stack
-
-```bash
-docker compose up -d
+sudo docker compose up -d
 ```
 
 - Home Assistant: `http://<server-ip>:8123`
 - Portainer: `https://<server-ip>:9443`
 
-### 3. Install HACS
+### 6. Install HACS
 
-Follow the [official HACS installation guide](https://hacs.xyz/docs/use/download/download/).
+```bash
+sudo docker exec homeassistant bash -c 'cd /config && wget -O - https://get.hacs.xyz | bash -'
+sudo docker restart homeassistant
+```
 
-Required for: Yandex Station integration.
+Then in HA: Settings → Devices & Services → Add Integration → HACS.
+
+### 7. Yandex Station
+
+In HACS → three dots → Custom repositories → add:
+
+```
+https://github.com/AlexxIT/YandexStation
+```
+
+Type: Integration. Download, restart HA, then add via Settings → Devices & Services → Yandex Station.
 
 ## Integrations
 
 | Device | Integration | Status |
 |--------|------------|--------|
+| Yandex Station | HACS: AlexxIT/YandexStation | ✅ connected |
 | Xiaomi devices | Built-in Xiaomi Miot | planned |
-| Yandex Station | HACS: YandexStation | planned |
+
+## Network
+
+- Server static IP: `192.168.0.21`
+- Add to `/etc/hosts` on client machines: `192.168.0.21 homelab`
+- Access: `http://homelab:8123` (HA), `https://homelab:9443` (Portainer), `ssh bisgarik@homelab`
 
 ## Repository structure
 
