@@ -1,0 +1,18 @@
+# Secrets — never commit these
+.env
+ha-config/secrets.yaml
+
+# Home Assistant generated files
+ha-config/.storage/
+ha-config/home-assistant.log
+ha-config/home-assistant_v2.db
+ha-config/home-assistant_v2.db-shm
+ha-config/home-assistant_v2.db-wal
+ha-config/__pycache__/
+ha-config/deps/
+
+# Portainer data
+portainer-data/
+
+# OS
+.DS_Store
