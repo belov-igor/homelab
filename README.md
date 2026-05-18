@@ -108,7 +108,7 @@ Type: Integration. Download, restart HA, then add via Settings → Devices & Ser
 | Device | Integration | Status |
 |--------|------------|--------|
 | Yandex Station | HACS: AlexxIT/YandexStation | ✅ connected |
-| Xiaomi devices | Built-in Xiaomi Miot | planned |
+| Xiaomi devices | HACS: al-one/hass-xiaomi-miot (server: de) | ✅ connected |
 
 ## Network
 
