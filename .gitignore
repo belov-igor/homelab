@@ -16,3 +16,17 @@ portainer-data/
 
 # OS
 .DS_Store
+
+# Home Assistant runtime files
+ha-config/.HA_VERSION
+ha-config/.ha_run.lock
+ha-config/.cache/
+ha-config/.cloud/
+ha-config/.ha_mcp/
+ha-config/backups/
+ha-config/custom_components/
+ha-config/home-assistant.log*
+
+# Temporary copies (may contain secrets)
+*.bak
+*.bak-*
