@@ -4,8 +4,13 @@ services:
     container_name: homeassistant
     restart: unless-stopped
     network_mode: host
+    security_opt:
+      # Docker's default AppArmor profile blocks D-Bus, which Bluetooth needs
+      - apparmor:unconfined
     volumes:
       - ${HA_CONFIG_PATH:-./ha-config}:/config
+      # Bluetooth: lets Home Assistant talk to BlueZ on the host
+      - /run/dbus:/run/dbus:ro
     environment:
       - TZ=${TZ:-Europe/Moscow}
 
